@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeVoice — Login</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 440px;
+      animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 14px;
+      box-shadow: 0 12px 40px rgba(108, 63, 197, 0.5);
+      animation: iconPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 12px 40px rgba(108, 63, 197, 0.5);
+      }
+
+      50% {
+        box-shadow: 0 12px 60px rgba(108, 63, 197, 0.8);
+      }
+    }
+
+    .auth-logo h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--primary-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-logo p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .auth-role-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 12px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .role-btn.active {
+      background: rgba(108, 63, 197, 0.15);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+
+    .role-btn span {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-dim);
+      font-size: 12px;
+      margin: 20px 0;
+    }
+
+    .divider-text::before,
+    .divider-text::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-light);
+    }
+
+    .social-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--bg-card);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon input {
+      padding-left: 44px;
+    }
+
+    .input-with-icon .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 16px;
+      transition: color 0.2s;
+    }
+
+    .pw-toggle:hover {
+      color: var(--text-muted);
+    }
+
+    .expert-fields {
+      display: none;
+    }
+
+    .expert-fields.show {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .specialty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .specialty-item {
+      padding: 8px 12px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .specialty-item:hover,
+    .specialty-item.selected {
+      background: rgba(108, 63, 197, 0.15);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .loading-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loading-content {
+      text-align: center;
+    }
+
+    .loading-content p {
+      margin-top: 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .big-spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="big-spinner"></div>
+      <p id="loadingText">Signing you in...</p>
+    </div>
+  </div>
+
+  <div class="auth-wrapper">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🛡️</div>
+        <h1>SafeVoice</h1>
+        <p>Expert guidance, when you need it most</p>
+      </div>
+
+      <div class="auth-card glass">
+        <!-- Role Selector -->
+        <div class="auth-role-selector">
+          <div class="role-btn active" onclick="selectRole('user', this)">
+            <span>👤</span>User
+          </div>
+          <div class="role-btn" onclick="selectRole('expert', this)">
+            <span>🎓</span>Expert
+          </div>
+          <div class="role-btn" onclick="selectRole('admin', this)">
+            <span>⚙️</span>Admin
+          </div>
+        </div>
+
+        <!-- Tab Switcher -->
+        <div class="tabs mb-20">
+          <button class="tab-btn active" onclick="switchTab('login', this)">Sign In</button>
+          <button class="tab-btn" onclick="switchTab('register', this)">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+          <div class="input-group">
+            <label>Email Address</label>
+            <div class="input-with-icon">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="loginEmail" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-with-icon">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="loginPassword" placeholder="Enter password">
+              <span class="pw-toggle" onclick="togglePw('loginPassword', this)">👁️</span>
+            </div>
+          </div>
+          <div style="text-align:right; margin-bottom: 20px;">
+            <a href="#" style="font-size:12px; color: var(--primary-light);">Forgot password?</a>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" onclick="handleLogin()">
+            <span id="loginBtnText">Sign In</span>
+          </button>
+
+          <div class="divider-text">or continue with</div>
+          <button class="social-btn" onclick="googleLogin()">
+            <img src="https://www.google.com/favicon.ico" width="18"> Continue with Google
+          </button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="hidden">
+          <div class="input-group">
+            <label>Full Name</label>
+            <div class="input-with-icon">
+              <span class="input-icon">👤</span>
+              <input type="text" id="regName" placeholder="Your full name">
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Email Address</label>
+            <div class="input-with-icon">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="regEmail" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Phone Number</label>
+            <div class="input-with-icon">
+              <span class="input-icon">📱</span>
+              <input type="tel" id="regPhone" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-with-icon">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="regPassword" placeholder="Min 6 characters">
+              <span class="pw-toggle" onclick="togglePw('regPassword', this)">👁️</span>
+            </div>
+          </div>
+
+          <!-- Expert extra fields -->
+          <div class="expert-fields" id="expertFields">
+            <div class="input-group">
+              <label>Years of Experience</label>
+              <input type="number" id="expertExp" placeholder="Years" min="1" max="50">
+            </div>
+            <div class="input-group">
+              <label>Rate per Minute (₹)</label>
+              <input type="number" id="expertRate" placeholder="e.g. 15" min="5">
+            </div>
+            <div class="input-group">
+              <label>Specialties (select all that apply)</label>
+              <div class="specialty-grid" id="specialtyGrid">
+                <div class="specialty-item" onclick="toggleSpecialty(this)">💔 Relationship</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">🧠 Mental Health</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">⚖️ Legal</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">💰 Financial</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">👨‍👩‍👧 Family</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">💼 Career</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">🏥 Health</div>
+                <div class="specialty-item" onclick="toggleSpecialty(this)">🌱 Life Coach</div>
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Short Bio</label>
+              <textarea id="expertBio" placeholder="Tell users about your expertise..." rows="3"
+                style="width:100%; background: var(--bg-card2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 16px; color: var(--text); font-family: DM Sans,sans-serif; font-size:15px; outline:none; resize:vertical;"></textarea>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" onclick="handleRegister()">
+            Create Account
+          </button>
+        </div>
+
+        <div class="auth-footer">
+          By continuing you agree to our <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module">
+    import { auth, db, CATEGORIES } from "../js/firebase-config.js";
+    import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    let currentRole = 'user';
+
+    // Render specialties on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('specialtyGrid');
+      if (grid) {
+        grid.innerHTML = CATEGORIES.map(c =>
+          `<div class="specialty-item" onclick="toggleSpecialty(this)">${c.emoji} ${c.label}</div>`
+        ).join('');
+      }
+    });
+
+    window.selectRole = function (role, btn) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const expertFields = document.getElementById('expertFields');
+      expertFields.classList.toggle('show', role === 'expert');
+    };
+
+    window.switchTab = function (tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab === 'login');
+    };
+
+    window.togglePw = function (id, el) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') { input.type = 'text'; el.textContent = '🙈'; }
+      else { input.type = 'password'; el.textContent = '👁️'; }
+    };
+
+    window.toggleSpecialty = function (el) { el.classList.toggle('selected'); };
+
+    window.handleLogin = async function () {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return showToast('Please fill all fields', 'error');
+
+      showLoading('Signing you in...');
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const userDoc = await getDoc(doc(db, 'users', cred.user.uid));
+        const role = userDoc.exists() ? userDoc.data().role : 'user';
+        redirectByRole(role);
+      } catch (e) {
+        hideLoading();
+        showToast(e.message.replace('Firebase: ', ''), 'error');
+      }
+    };
+
+    window.handleRegister = async function () {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!name || !email || !password) return showToast('Please fill required fields', 'error');
+      if (password.length < 6) return showToast('Password must be at least 6 characters', 'error');
+
+      showLoading('Creating your account...');
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+
+        const userData = {
+          uid, name, email, phone,
+          role: currentRole,
+          createdAt: serverTimestamp(),
+          walletBalance: currentRole === 'user' ? 500 : 0,
+          avatar: null
+        };
+
+        if (currentRole === 'expert') {
+          const specialties = [...document.querySelectorAll('.specialty-item.selected')].map(el => el.textContent.trim());
+          Object.assign(userData, {
+            experience: document.getElementById('expertExp').value,
+            ratePerMin: parseInt(document.getElementById('expertRate').value) || 15,
+            bio: document.getElementById('expertBio').value,
+            specialties,
+            isVerified: false,
+            isOnline: false,
+            rating: 0,
+            totalSessions: 0,
+            status: 'pending'
+          });
+        }
+
+        await setDoc(doc(db, 'users', uid), userData);
+        showToast('Account created! Welcome to SafeVoice 🎉', 'success');
+        setTimeout(() => redirectByRole(currentRole), 1000);
+      } catch (e) {
+        hideLoading();
+        showToast(e.message.replace('Firebase: ', ''), 'error');
+      }
+    };
+
+    window.googleLogin = async function () {
+      showLoading('Connecting to Google...');
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        const uid = cred.user.uid;
+        const userDoc = await getDoc(doc(db, 'users', uid));
+
+        if (!userDoc.exists()) {
+          await setDoc(doc(db, 'users', uid), {
+            uid,
+            name: cred.user.displayName,
+            email: cred.user.email,
+            avatar: cred.user.photoURL,
+            role: currentRole,
+            createdAt: serverTimestamp(),
+            walletBalance: 500
+          });
+        }
+
+        const role = userDoc.exists() ? userDoc.data().role : currentRole;
+        redirectByRole(role);
+      } catch (e) {
+        hideLoading();
+        showToast('Google sign-in failed', 'error');
+      }
+    };
+
+    function redirectByRole(role) {
+      hideLoading();
+      if (role === 'admin') window.location.href = 'admin.html';
+      else if (role === 'expert') window.location.href = 'expert.html';
+      else window.location.href = 'dashboard.html';
+    }
+
+    // Auto-redirect if logged in
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (userDoc.exists()) redirectByRole(userDoc.data().role);
+      }
+    });
+
+    function showLoading(msg) {
+      document.getElementById('loadingText').textContent = msg;
+      document.getElementById('loadingOverlay').classList.add('show');
+    }
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    window.showToast = function (msg, type = 'info') {
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    };
+  </script>
+</body>
+
+</html>

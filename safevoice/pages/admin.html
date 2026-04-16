@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice — Admin</title>
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.admin-stat { border-top: 2px solid var(--accent); }
+.admin-stat .stat-value { background: linear-gradient(135deg, var(--accent), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.expert-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--bg-card2); border-radius: var(--radius-sm); margin-bottom: 10px; transition: all 0.2s; }
+.expert-row:hover { background: var(--bg-card); }
+
+.action-btns { display: flex; gap: 8px; margin-left: auto; }
+
+.pending-badge { animation: blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav class="navbar">
+  <a href="admin.html" class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    Safe<span>Voice</span>
+    <span class="badge badge-warning" style="margin-left:8px;">Admin</span>
+  </a>
+  <div class="nav-links">
+    <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Logout</button>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-title">Admin Panel</div>
+    <a class="sidebar-link active" onclick="showPage('overview')" id="link-overview"><span class="icon">📊</span> Overview</a>
+    <a class="sidebar-link" onclick="showPage('users')" id="link-users"><span class="icon">👥</span> Users <span class="sidebar-badge" id="userCount">0</span></a>
+    <a class="sidebar-link" onclick="showPage('experts')" id="link-experts"><span class="icon">🎓</span> Experts <span class="sidebar-badge pending-badge" id="pendingCount">0</span></a>
+    <a class="sidebar-link" onclick="showPage('sessions')" id="link-sessions"><span class="icon">💬</span> Sessions</a>
+    <a class="sidebar-link" onclick="showPage('revenue')" id="link-revenue"><span class="icon">💰</span> Revenue</a>
+  </nav>
+</aside>
+
+<div class="main-layout">
+  <div class="page-content">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="section-title">Admin Overview</div>
+      <div class="stats-grid mt-16">
+        <div class="stat-card admin-stat">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="totalUsers">0</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card admin-stat">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-value" id="totalExperts">0</div>
+          <div class="stat-label">Total Experts</div>
+        </div>
+        <div class="stat-card admin-stat">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value" id="totalSessions">0</div>
+          <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-card admin-stat">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value">₹<span id="totalRevenue">0</span></div>
+          <div class="stat-label">Platform Revenue</div>
+        </div>
+      </div>
+
+      <!-- Pending Verification -->
+      <div class="card mt-20">
+        <div class="card-header">
+          <div class="card-title">⏳ Pending Expert Verification</div>
+          <span class="badge badge-warning pending-badge" id="pendingBadge">0 Pending</span>
+        </div>
+        <div id="pendingExpertsContainer">
+          <p style="color: var(--text-dim); text-align:center; padding: 20px; font-size: 14px;">No pending verifications</p>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="card mt-20">
+        <div class="card-header"><div class="card-title">Recent Signups</div></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody id="recentUsersTable"><tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="section-title">All Users</div>
+      <div class="card mt-16">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Wallet</th><th>Sessions</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="allUsersTable"><tr><td colspan="7" style="text-align:center; padding:20px; color: var(--text-dim);">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERTS -->
+    <div class="page" id="page-experts">
+      <div class="section-title">All Experts</div>
+      <div class="tabs mt-16 mb-20">
+        <button class="tab-btn active" onclick="filterExpertsList('all', this)">All</button>
+        <button class="tab-btn" onclick="filterExpertsList('pending', this)">Pending</button>
+        <button class="tab-btn" onclick="filterExpertsList('verified', this)">Verified</button>
+      </div>
+      <div id="allExpertsContainer"></div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="page" id="page-sessions">
+      <div class="section-title">All Sessions</div>
+      <div class="card mt-16">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>User</th><th>Expert</th><th>Duration</th><th>Cost</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="allSessionsTable"><tr><td colspan="6" style="text-align:center; padding:20px; color: var(--text-dim);">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE -->
+    <div class="page" id="page-revenue">
+      <div class="section-title">Revenue Analytics</div>
+      <div class="grid-3 mt-16">
+        <div class="card" style="text-align:center;">
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Total Revenue</div>
+          <div style="font-family: Sora; font-size: 32px; font-weight: 800; color: var(--success);">₹<span id="revTotal">0</span></div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Platform Cut (20%)</div>
+          <div style="font-family: Sora; font-size: 32px; font-weight: 800; color: var(--accent);">₹<span id="revCut">0</span></div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Expert Payouts</div>
+          <div style="font-family: Sora; font-size: 32px; font-weight: 800; color: var(--primary-light);">₹<span id="revPayout">0</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyChWy1IJhyKRu_KIT9H3Kv7Y5Pk2EBHci8",
+  authDomain: "safevoice-a27f0.firebaseapp.com",
+  projectId: "safevoice-a27f0",
+  storageBucket: "safevoice-a27f0.firebasestorage.app",
+  messagingSenderId: "200861100013",
+  appId: "1:200861100013:web:e2866e29e8e333f9ba29e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let allUsersData = [];
+let allExpertsData = [];
+let allSessionsData = [];
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'auth.html'; return; }
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  if (!snap.exists() || snap.data().role !== 'admin') {
+    showToast('Admin access required', 'error');
+    setTimeout(() => window.location.href = 'auth.html', 2000);
+    return;
+  }
+  loadAllData();
+});
+
+async function loadAllData() {
+  // ── Load all users ────────────────────────────────────
+  try {
+    const usersSnap = await getDocs(collection(db, 'users'));
+    const users = [], experts = [];
+    usersSnap.forEach(d => {
+      const data = {id: d.id, ...d.data()};
+      if (data.role === 'expert') experts.push(data);
+      else if (data.role === 'user') users.push(data);
+    });
+    allUsersData    = users;
+    allExpertsData  = experts;
+  } catch(e) {
+    console.warn('loadAllData users error:', e);
+    showToast('Could not load users. Check Firestore rules.', 'warning');
+  }
+
+  // ── Load all sessions ─────────────────────────────────
+  try {
+    // No orderBy here — avoids composite index requirement.
+    // Sort in JS after loading.
+    const sessSnap = await getDocs(collection(db, 'sessions'));
+    allSessionsData = [];
+    sessSnap.forEach(d => allSessionsData.push({id: d.id, ...d.data()}));
+    allSessionsData.sort((a,b) => {
+      const ta = a.startTime?.toMillis ? a.startTime.toMillis() : 0;
+      const tb = b.startTime?.toMillis ? b.startTime.toMillis() : 0;
+      return tb - ta;
+    });
+  } catch(e) {
+    console.warn('loadAllData sessions error:', e);
+    showToast('Could not load sessions. Check Firestore rules.', 'warning');
+  }
+
+  const totalRevenue = allSessionsData.reduce((a, s) => a + (s.cost || 0), 0);
+
+  // ── Update stat cards ─────────────────────────────────
+  const setEl = (id, v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  setEl('totalUsers',    allUsersData.length);
+  setEl('totalExperts',  allExpertsData.length);
+  setEl('totalSessions', allSessionsData.length);
+  setEl('totalRevenue',  totalRevenue);
+  setEl('userCount',     allUsersData.length);
+  setEl('revTotal',      totalRevenue);
+  setEl('revCut',        Math.ceil(totalRevenue * 0.2));
+  setEl('revPayout',     Math.ceil(totalRevenue * 0.8));
+
+  const pending = allExpertsData.filter(e => !e.isVerified);
+  setEl('pendingCount', pending.length);
+  setEl('pendingBadge', `${pending.length} Pending`);
+
+  renderPendingExperts(pending);
+  renderRecentUsers([...allUsersData, ...allExpertsData].slice(0, 10));
+  renderAllUsers();
+  renderAllExperts(allExpertsData);
+  renderAllSessions();
+}
+
+function renderPendingExperts(experts) {
+  const container = document.getElementById('pendingExpertsContainer');
+  if (!experts.length) { container.innerHTML = '<p style="color: var(--text-dim); text-align:center; padding: 20px; font-size: 14px;">All experts are verified ✅</p>'; return; }
+  container.innerHTML = experts.map(e => `
+    <div class="expert-row">
+      <div class="avatar avatar-sm">${(e.name||'E')[0]}</div>
+      <div>
+        <div style="font-weight: 600; font-size: 14px; font-family: Sora;">${e.name}</div>
+        <div style="font-size: 12px; color: var(--text-muted);">${e.title || 'Expert'} • ${e.experience || 0} yrs exp</div>
+        <div style="font-size: 11px; color: var(--text-dim);">${e.email}</div>
+      </div>
+      <div class="action-btns">
+        <button class="btn btn-sm" onclick="verifyExpert('${e.id}', true)" style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10B981;">✓ Verify</button>
+        <button class="btn btn-sm" onclick="verifyExpert('${e.id}', false)" style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #EF4444;">✕ Reject</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderRecentUsers(users) {
+  document.getElementById('recentUsersTable').innerHTML = users.map(u => `
+    <tr>
+      <td><div style="display:flex; align-items:center; gap:8px;"><div class="avatar avatar-sm">${(u.name||'U')[0]}</div> ${u.name || '-'}</div></td>
+      <td>${u.email || '-'}</td>
+      <td><span class="badge ${u.role === 'expert' ? 'badge-primary' : u.role === 'admin' ? 'badge-warning' : 'badge-success'}">${u.role}</span></td>
+      <td>${u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString('en-IN') : '-'}</td>
+      <td><span class="badge ${u.isVerified ? 'badge-success' : 'badge-warning'}">${u.isVerified || u.role === 'user' ? 'Active' : 'Pending'}</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">No users found</td></tr>';
+}
+
+function renderAllUsers() {
+  document.getElementById('allUsersTable').innerHTML = allUsersData.map(u => `
+    <tr>
+      <td>${u.name || '-'}</td>
+      <td>${u.email || '-'}</td>
+      <td>${u.phone || '-'}</td>
+      <td>₹${u.walletBalance || 0}</td>
+      <td>${allSessionsData.filter(s => s.userId === u.id).length}</td>
+      <td>${u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString('en-IN') : '-'}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="banUser('${u.id}')">Ban</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px; color: var(--text-dim);">No users</td></tr>';
+}
+
+function renderAllExperts(experts) {
+  const container = document.getElementById('allExpertsContainer');
+  container.innerHTML = experts.map(e => `
+    <div class="expert-row">
+      <div class="avatar avatar-md">${(e.name||'E')[0]}</div>
+      <div style="flex:1;">
+        <div style="font-weight: 700; font-size: 14px; font-family: Sora; display:flex; gap:8px; align-items:center;">
+          ${e.name}
+          ${e.isVerified ? '<span class="verified-badge">✓ Verified</span>' : '<span class="badge badge-warning">Pending</span>'}
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">${e.title || ''} • ₹${e.ratePerMin || 0}/min</div>
+        <div style="font-size: 11px; color: var(--text-dim);">${e.email}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family: Sora; font-size: 13px; color: var(--success);">₹${allSessionsData.filter(s => s.expertId === e.id).reduce((a,s) => a+(s.cost||0),0)} earned</div>
+        <div style="font-size: 11px; color: var(--text-muted);">${allSessionsData.filter(s => s.expertId === e.id).length} sessions</div>
+      </div>
+      <div class="action-btns">
+        ${!e.isVerified ? `<button class="btn btn-sm" onclick="verifyExpert('${e.id}', true)" style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10B981;">✓ Verify</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="banUser('${e.id}')">Ban</button>
+      </div>
+    </div>`).join('') || '<p style="color: var(--text-dim); text-align:center; padding: 30px;">No experts found</p>';
+}
+
+function renderAllSessions() {
+  document.getElementById('allSessionsTable').innerHTML = allSessionsData.map(s => `
+    <tr>
+      <td>${s.userName || s.userId?.substring(0,8) + '...' || '-'}</td>
+      <td>${s.expertName || '-'}</td>
+      <td>${s.duration ? Math.ceil(s.duration/60) + ' min' : '-'}</td>
+      <td style="color: var(--success)">₹${s.cost || 0}</td>
+      <td>${s.startTime?.toDate ? s.startTime.toDate().toLocaleDateString('en-IN') : '-'}</td>
+      <td><span class="badge ${s.status === 'completed' ? 'badge-success' : 'badge-warning'}">${s.status}</span></td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px; color: var(--text-dim);">No sessions</td></tr>';
+}
+
+window.verifyExpert = async function(id, approve) {
+  await updateDoc(doc(db, 'users', id), {
+    isVerified: approve,
+    status: approve ? 'verified' : 'rejected'
+  });
+  showToast(approve ? 'Expert verified successfully!' : 'Expert rejected', approve ? 'success' : 'warning');
+  loadAllData();
+};
+
+window.banUser = async function(id) {
+  if (!confirm('Are you sure you want to ban this user?')) return;
+  await updateDoc(doc(db, 'users', id), { status: 'banned' });
+  showToast('User banned', 'warning');
+};
+
+window.filterExpertsList = function(filter, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = filter === 'all' ? allExpertsData :
+    filter === 'pending' ? allExpertsData.filter(e => !e.isVerified) :
+    allExpertsData.filter(e => e.isVerified);
+  renderAllExperts(filtered);
+};
+
+window.handleLogout = async function() {
+  await signOut(auth);
+  window.location.href = 'auth.html';
+};
+
+window.showPage = function(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  document.getElementById(`link-${page}`)?.classList.add('active');
+};
+
+window.showToast = function(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+};
+</script>
+</body>
+</html>

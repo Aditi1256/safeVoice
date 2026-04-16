@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice — Expert Panel</title>
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.status-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 50px; height: 26px;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-card2);
+  border-radius: 26px;
+  cursor: pointer;
+  transition: 0.3s;
+  border: 1px solid var(--border);
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+input:checked + .toggle-slider { background: var(--success); border-color: var(--success); }
+input:checked + .toggle-slider::before { transform: translateX(24px); }
+
+.incoming-request {
+  background: linear-gradient(135deg, rgba(108,63,197,0.15), rgba(26,26,36,0.8));
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 20px;
+  animation: requestPulse 2s ease-in-out infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes requestPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(108,63,197,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(108,63,197,0); }
+}
+
+.expert-profile-card {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-card2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.expert-profile-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.earnings-display {
+  font-family: 'Sora', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #10B981, #34D399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.review-card {
+  background: var(--bg-card2);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.chat-notification-dot {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 60px; height: 60px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(108,63,197,0.5);
+  animation: chatBounce 1s ease-in-out infinite;
+  z-index: 50;
+}
+@keyframes chatBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="expert.html" class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    Safe<span>Voice</span>
+    <span class="badge badge-success" style="margin-left:8px;">Expert</span>
+  </a>
+  <div class="nav-links">
+    <div class="nav-avatar" id="navAvatar" onclick="showPage('profile')">E</div>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-title">Panel</div>
+    <a class="sidebar-link active" onclick="showPage('home')" id="link-home">
+      <span class="icon">📊</span> Dashboard
+    </a>
+    <a class="sidebar-link" onclick="showPage('sessions')" id="link-sessions">
+      <span class="icon">💬</span> Sessions
+      <span class="sidebar-badge" id="sessionsBadge">0</span>
+    </a>
+    <a class="sidebar-link" onclick="showPage('earnings')" id="link-earnings">
+      <span class="icon">💵</span> Earnings
+    </a>
+    <a class="sidebar-link" onclick="showPage('reviews')" id="link-reviews">
+      <span class="icon">⭐</span> Reviews
+    </a>
+    <div class="sidebar-section-title">Account</div>
+    <a class="sidebar-link" onclick="showPage('profile')" id="link-profile">
+      <span class="icon">👤</span> My Profile
+    </a>
+    <a class="sidebar-link" onclick="handleLogout()">
+      <span class="icon">🚪</span> Logout
+    </a>
+  </nav>
+</aside>
+
+<div class="main-layout">
+  <div class="page-content">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <!-- Online Toggle -->
+      <div class="status-toggle">
+        <label class="toggle-switch">
+          <input type="checkbox" id="onlineToggle" onchange="toggleOnline(this)">
+          <span class="toggle-slider"></span>
+        </label>
+        <div>
+          <div style="font-family: Sora; font-weight: 600; font-size: 14px;" id="onlineLabel">You are Offline</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Toggle to accept new sessions</div>
+        </div>
+        <div style="margin-left: auto;">
+          <span class="badge" id="onlineBadge" style="background: rgba(239,68,68,0.15); color: #EF4444; border-color: rgba(239,68,68,0.3);">● Offline</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value">₹<span id="statEarnings">0</span></div>
+          <div class="stat-label">Total Earned</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value" id="statRating">—</div>
+          <div class="stat-label">Avg. Rating</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-value" id="statTime">0h</div>
+          <div class="stat-label">Total Talk Time</div>
+        </div>
+      </div>
+
+      <!-- Incoming requests -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Incoming Requests</div>
+          <span class="badge badge-primary" id="reqCount">0 Pending</span>
+        </div>
+        <div id="requestsContainer">
+          <p style="color: var(--text-dim); font-size: 14px; text-align:center; padding: 20px;">No pending requests. Go online to receive sessions.</p>
+        </div>
+      </div>
+
+      <!-- Recent Sessions -->
+      <div class="card mt-20">
+        <div class="card-header"><div class="card-title">Recent Sessions</div></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>User</th><th>Duration</th><th>Earned</th><th>Date</th><th>Rating</th></tr></thead>
+            <tbody id="recentSessionsTable"><tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">No sessions yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="page" id="page-sessions">
+      <div class="section-title">All Sessions</div>
+      <div class="card mt-16">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>User</th><th>Duration</th><th>Earned</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="allSessionsTable"><tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">No sessions yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EARNINGS -->
+    <div class="page" id="page-earnings">
+      <div class="section-title">Earnings Overview</div>
+      <div class="grid-2 mt-16">
+        <div class="card" style="background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(26,26,36,0.8)); border-color: rgba(16,185,129,0.2);">
+          <p style="font-size: 12px; color: var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-family: Sora;">Total Earnings</p>
+          <div class="earnings-display mt-8">₹<span id="totalEarnings2">0</span></div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Lifetime earnings on SafeVoice</p>
+        </div>
+        <div class="card">
+          <p style="font-size: 12px; color: var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-family: Sora; margin-bottom: 12px;">This Month</p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="flex-between glass-light" style="padding: 12px 14px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Sessions</span>
+              <span id="monthSessions" style="font-family: Sora; font-weight: 700;">0</span>
+            </div>
+            <div class="flex-between glass-light" style="padding: 12px 14px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Earned</span>
+              <span id="monthEarned" style="font-family: Sora; font-weight: 700; color: var(--success);">₹0</span>
+            </div>
+            <div class="flex-between glass-light" style="padding: 12px 14px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Talk Time</span>
+              <span id="monthTime" style="font-family: Sora; font-weight: 700;">0 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="page" id="page-reviews">
+      <div class="section-title">Reviews & Ratings</div>
+      <div class="grid-2 mt-16">
+        <div class="card" style="text-align:center; padding: 32px;">
+          <div style="font-family: Sora; font-size: 56px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;" id="bigRating">—</div>
+          <div class="stars" id="bigStars" style="font-size: 20px; margin: 8px 0;">☆☆☆☆☆</div>
+          <p style="color: var(--text-muted); font-size: 13px;" id="totalReviews">No reviews yet</p>
+        </div>
+        <div class="card" id="reviewsList">
+          <p style="color: var(--text-dim); text-align:center; padding: 20px; font-size: 14px;">No reviews yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="section-title">Expert Profile</div>
+      <div class="grid-2 mt-16">
+        <div class="expert-profile-card">
+          <div class="avatar avatar-xl" id="expertAvatar" style="margin: 0 auto 16px;"></div>
+          <h3 style="font-family: Sora; font-size: 22px;" id="expertName">Expert</h3>
+          <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;" id="expertTitleDisplay"></p>
+          <div style="margin-top: 12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;" id="expertSpecialties"></div>
+          <div id="verifiedStatus" style="margin-top: 16px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb-16">Edit Profile</div>
+          <div class="input-group">
+            <label>Display Name</label>
+            <input type="text" id="editExpertName" placeholder="Your name">
+          </div>
+          <div class="input-group">
+            <label>Professional Title</label>
+            <input type="text" id="editExpertTitle" placeholder="e.g. Licensed Therapist">
+          </div>
+          <div class="input-group">
+            <label>Rate per Minute (₹)</label>
+            <input type="number" id="editRate" placeholder="15" min="5">
+          </div>
+          <div class="input-group">
+            <label>Bio</label>
+            <textarea id="editBio" rows="3" style="width:100%; background: var(--bg-card2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 16px; color: var(--text); font-family: DM Sans,sans-serif; font-size:15px; outline:none; resize:vertical;"></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="updateExpertProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Chat Modal (for active sessions) -->
+<div class="modal-overlay" id="chatModal">
+  <div class="modal" style="max-width: 600px; width:100%; height:85vh; display:flex; flex-direction:column; padding:0;">
+    <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-light);">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar avatar-sm" id="chatUserAvatar">U</div>
+        <div>
+          <div id="chatUserName" style="font-family: Sora; font-size: 14px; font-weight: 700;">User</div>
+          <div style="font-size: 11px; color: var(--success);">In Session</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="sessionTimerEx" style="font-family: Sora; font-size: 12px; color: var(--accent);">00:00</span>
+        <button class="btn btn-danger btn-sm" onclick="endExpertSession()" style="background: rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.3); color:#EF4444;">End</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="expertChatMessages"></div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="expertChatInput" placeholder="Type your response..." rows="1" onkeydown="handleExpertChatKey(event)"></textarea>
+      <button class="btn btn-primary" onclick="sendExpertMessage()">Send ↑</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, getDocs, orderBy, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyChWy1IJhyKRu_KIT9H3Kv7Y5Pk2EBHci8",
+  authDomain: "safevoice-a27f0.firebaseapp.com",
+  projectId: "safevoice-a27f0",
+  storageBucket: "safevoice-a27f0.firebasestorage.app",
+  messagingSenderId: "200861100013",
+  appId: "1:200861100013:web:e2866e29e8e333f9ba29e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let expertData = null;
+let activeSessionId = null;   // currently open session
+let sessionTimer = null;
+let sessionSeconds = 0;
+let msgUnsubscribe = null;    // real-time messages listener
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'auth.html'; return; }
+  currentUser = user;
+  await loadExpertData();
+  loadExpertSessions();
+  listenForRequests();
+});
+
+async function loadExpertData() {
+  const snap = await getDoc(doc(db, 'users', currentUser.uid));
+  if (snap.exists()) {
+    expertData = snap.data();
+    document.getElementById('navAvatar').textContent = (expertData.name||'E')[0];
+    document.getElementById('expertAvatar').textContent = (expertData.name||'E')[0];
+    document.getElementById('expertName').textContent = expertData.name || 'Expert';
+    document.getElementById('expertTitleDisplay').textContent = expertData.title || '';
+    document.getElementById('editExpertName').value = expertData.name || '';
+    document.getElementById('editExpertTitle').value = expertData.title || '';
+    document.getElementById('editRate').value = expertData.ratePerMin || 15;
+    document.getElementById('editBio').value = expertData.bio || '';
+    document.getElementById('onlineToggle').checked = expertData.isOnline || false;
+    updateOnlineUI(expertData.isOnline);
+    
+    if (expertData.rating) document.getElementById('statRating').textContent = expertData.rating.toFixed(1);
+    
+    const specs = (expertData.specialties||[]).map(s => `<span class="badge badge-primary">${s.replace('_',' ')}</span>`).join('');
+    document.getElementById('expertSpecialties').innerHTML = specs;
+    
+    document.getElementById('verifiedStatus').innerHTML = expertData.isVerified ?
+      '<span class="verified-badge">✓ Verified Expert</span>' :
+      '<span class="badge badge-warning">⏳ Verification Pending</span>';
+    
+    // Big rating
+    if (expertData.rating) {
+      document.getElementById('bigRating').textContent = expertData.rating.toFixed(1);
+      document.getElementById('bigStars').textContent = '★'.repeat(Math.floor(expertData.rating)) + '☆'.repeat(5 - Math.floor(expertData.rating));
+    }
+  }
+}
+
+function updateOnlineUI(online) {
+  const label = document.getElementById('onlineLabel');
+  const badge = document.getElementById('onlineBadge');
+  if (online) {
+    label.textContent = 'You are Online';
+    badge.textContent = '● Online';
+    badge.style.cssText = 'background: rgba(16,185,129,0.15); color: #10B981; border-color: rgba(16,185,129,0.3);';
+  } else {
+    label.textContent = 'You are Offline';
+    badge.textContent = '● Offline';
+    badge.style.cssText = 'background: rgba(239,68,68,0.15); color: #EF4444; border-color: rgba(239,68,68,0.3);';
+  }
+}
+
+window.toggleOnline = async function(checkbox) {
+  if (!currentUser) return;
+  const online = checkbox.checked;
+  await updateDoc(doc(db, 'users', currentUser.uid), { isOnline: online });
+  updateOnlineUI(online);
+  showToast(online ? 'You are now online and accepting sessions' : 'You are now offline', online ? 'success' : 'info');
+};
+
+function listenForRequests() {
+  if (!currentUser) return;
+  const q = query(collection(db, 'sessions'), where('expertId', '==', currentUser.uid), where('status', '==', 'active'));
+  onSnapshot(q, (snap) => {
+    const requests = [];
+    snap.forEach(d => requests.push({id: d.id, ...d.data()}));
+    renderRequests(requests);
+  });
+}
+
+function renderRequests(requests) {
+  document.getElementById('reqCount').textContent = `${requests.length} Active`;
+  const container = document.getElementById('requestsContainer');
+  if (!requests.length) {
+    container.innerHTML = '<p style="color: var(--text-dim); font-size: 14px; text-align:center; padding: 20px;">No active sessions. Go online to receive sessions.</p>';
+    return;
+  }
+  container.innerHTML = requests.map(r => {
+    const uName = r.userName || 'User';
+    const initial = uName[0].toUpperCase();
+    return `
+    <div class="incoming-request">
+      <div class="flex-between">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar avatar-sm">${initial}</div>
+          <div>
+            <div style="font-family: Sora; font-weight: 700; font-size: 14px;">${uName}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">Waiting for you • ${new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'})}</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="joinSession('${r.id}', '${uName}')">Join Chat</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.joinSession = async function(sessionId, userName) {
+  // Detach any previous listener
+  if (msgUnsubscribe) { msgUnsubscribe(); msgUnsubscribe = null; }
+  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+
+  const snap = await getDoc(doc(db, 'sessions', sessionId));
+  if (!snap.exists()) return;
+  const session = snap.data();
+
+  activeSessionId = sessionId;
+  const uName = userName || session.userName || 'User';
+
+  document.getElementById('chatUserName').textContent = uName;
+  document.getElementById('chatUserAvatar').textContent = uName[0].toUpperCase();
+  document.getElementById('expertChatMessages').innerHTML = '';
+
+  openModal('chatModal');
+
+  // Start elapsed timer
+  sessionSeconds = session.duration || 0;
+  sessionTimer = setInterval(() => {
+    sessionSeconds++;
+    const m = Math.floor(sessionSeconds / 60).toString().padStart(2, '0');
+    const s = (sessionSeconds % 60).toString().padStart(2, '0');
+    document.getElementById('sessionTimerEx').textContent = `${m}:${s}`;
+  }, 1000);
+
+  // Real-time listener for messages subcollection
+  const msgsRef = collection(db, 'sessions', sessionId, 'messages');
+  const q = query(msgsRef, orderBy('timestamp', 'asc'));
+  msgUnsubscribe = onSnapshot(q, (snap) => {
+    snap.docChanges().forEach(change => {
+      if (change.type === 'added') {
+        const msg = change.doc.data();
+        // Show all messages: sent = expert's own, received = user's
+        if (msg.senderId === currentUser.uid) {
+          // own message already shown locally — skip duplicates
+          // (we'll only add locally on send, listener won't re-add for own)
+        } else {
+          addExpertBubble(msg.text, 'received');
+        }
+      }
+    });
+  });
+};
+
+async function loadExpertSessions() {
+  if (!currentUser) return;
+  const q = query(collection(db, 'sessions'), where('expertId', '==', currentUser.uid), orderBy('startTime', 'desc'));
+  try {
+    const snap = await getDocs(q);
+    const sessions = [];
+    snap.forEach(d => sessions.push({id: d.id, ...d.data()}));
+    
+    document.getElementById('sessionsBadge').textContent = sessions.filter(s => s.status === 'active').length;
+    document.getElementById('statTotal').textContent = sessions.length;
+    
+    const totalEarnings = sessions.reduce((a, s) => a + (s.cost || 0), 0);
+    const totalTime = sessions.reduce((a, s) => a + (s.duration || 0), 0);
+    
+    document.getElementById('statEarnings').textContent = totalEarnings;
+    document.getElementById('statTime').textContent = Math.ceil(totalTime / 3600) + 'h';
+    document.getElementById('totalEarnings2').textContent = totalEarnings;
+    
+    const now = new Date();
+    const thisMonth = sessions.filter(s => {
+      const d = s.startTime?.toDate ? s.startTime.toDate() : new Date();
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    document.getElementById('monthSessions').textContent = thisMonth.length;
+    document.getElementById('monthEarned').textContent = '₹' + thisMonth.reduce((a,s) => a+(s.cost||0), 0);
+    document.getElementById('monthTime').textContent = Math.ceil(thisMonth.reduce((a,s) => a+(s.duration||0),0)/60) + ' min';
+    
+    const rows = sessions.map(s => `
+      <tr>
+        <td>${s.userName || 'User'}</td>
+        <td>${s.duration ? Math.ceil(s.duration/60) + ' min' : '-'}</td>
+        <td style="color: var(--success)">₹${s.cost || 0}</td>
+        <td>${s.startTime?.toDate ? s.startTime.toDate().toLocaleDateString('en-IN') : '-'}</td>
+        <td><span class="badge ${s.status === 'completed' ? 'badge-success' : 'badge-warning'}">${s.status}</span></td>
+      </tr>`).join('');
+    
+    document.getElementById('recentSessionsTable').innerHTML = rows || '<tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">No sessions yet</td></tr>';
+    document.getElementById('allSessionsTable').innerHTML = rows || '<tr><td colspan="5" style="text-align:center; padding:20px; color: var(--text-dim);">No sessions yet</td></tr>';
+  } catch(e) { console.log('Sessions load error:', e); }
+}
+
+window.sendExpertMessage = async function() {
+  const input = document.getElementById('expertChatInput');
+  const text = input.value.trim();
+  if (!text || !activeSessionId) return;
+  input.value = '';
+
+  // Show own message immediately
+  addExpertBubble(text, 'sent');
+
+  // Save to Firestore so user can see it
+  await addDoc(collection(db, 'sessions', activeSessionId, 'messages'), {
+    senderId: currentUser.uid,
+    senderName: expertData?.name || 'Expert',
+    senderRole: 'expert',
+    text,
+    timestamp: serverTimestamp()
+  });
+};
+
+function addExpertBubble(text, type) {
+  const div = document.createElement('div');
+  div.className = `chat-bubble ${type}`;
+  div.textContent = text;
+  const container = document.getElementById('expertChatMessages');
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+window.handleExpertChatKey = function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendExpertMessage(); }
+};
+
+window.endExpertSession = async function() {
+  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (msgUnsubscribe) { msgUnsubscribe(); msgUnsubscribe = null; }
+  if (activeSessionId) {
+    await updateDoc(doc(db, 'sessions', activeSessionId), {
+      status: 'completed',
+      duration: sessionSeconds,
+      endTime: serverTimestamp()
+    });
+    activeSessionId = null;
+  }
+  closeModal('chatModal');
+  showToast('Session ended successfully', 'success');
+  loadExpertSessions();
+};
+
+window.updateExpertProfile = async function() {
+  if (!currentUser) return;
+  await updateDoc(doc(db, 'users', currentUser.uid), {
+    name: document.getElementById('editExpertName').value,
+    title: document.getElementById('editExpertTitle').value,
+    ratePerMin: parseInt(document.getElementById('editRate').value) || 15,
+    bio: document.getElementById('editBio').value
+  });
+  document.getElementById('expertName').textContent = document.getElementById('editExpertName').value;
+  showToast('Profile updated!', 'success');
+};
+
+window.handleLogout = async function() {
+  await signOut(auth);
+  window.location.href = 'auth.html';
+};
+
+window.showPage = function(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  document.getElementById(`link-${page}`)?.classList.add('active');
+};
+
+window.openModal = function(id) { document.getElementById(id).classList.add('show'); };
+window.closeModal = function(id) { document.getElementById(id).classList.remove('show'); };
+
+window.showToast = function(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+};
+</script>
+</body>
+</html>

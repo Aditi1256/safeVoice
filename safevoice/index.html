@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeVoice — Expert Guidance, When You Need It</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .landing-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(108, 63, 197, 0.15);
+      border: 1px solid rgba(108, 63, 197, 0.3);
+      color: var(--primary-light);
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Sora', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeDown 0.8s ease;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin: 0 auto 20px;
+      box-shadow: 0 20px 60px rgba(108, 63, 197, 0.5);
+      animation: logoPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+    }
+
+    @keyframes logoPop {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--primary-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.5s both;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 60px auto 0;
+      animation: fadeUp 0.8s ease 0.6s both;
+    }
+
+    .feature-card {
+      background: rgba(17, 17, 24, 0.6);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .feature-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .categories-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 40px 0 0;
+      animation: fadeUp 0.8s ease 0.7s both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">🛡️</div>
+      Safe<span>Voice</span>
+    </a>
+    <div class="nav-links">
+      <a href="pages/auth.html" class="btn btn-ghost btn-sm">Sign In</a>
+      <a href="pages/auth.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>
+  </nav>
+
+  <div class="landing-hero">
+    <div class="hero-badge">✨ Trusted by 10,000+ users</div>
+    <div class="hero-logo">🛡️</div>
+    <h1 class="hero-title">
+      Expert Guidance<br><span class="highlight">When You Need It Most</span>
+    </h1>
+    <p class="hero-sub">
+      Connect with verified experts in relationship, legal, mental health, finance & more. AI-powered matching for the
+      perfect consultation.
+    </p>
+    <div class="hero-actions">
+      <a href="pages/auth.html" class="btn btn-primary btn-lg">
+        🚀 Start Your Journey
+      </a>
+      <a href="pages/auth.html?role=expert" class="btn btn-ghost btn-lg">
+        🎓 Become an Expert
+      </a>
+    </div>
+
+    <div class="categories-strip">
+      <div class="category-pill">💔 Relationship</div>
+      <div class="category-pill">🧠 Mental Health</div>
+      <div class="category-pill">⚖️ Legal</div>
+      <div class="category-pill">💰 Financial</div>
+      <div class="category-pill">👨‍👩‍👧 Family</div>
+      <div class="category-pill">💼 Career</div>
+      <div class="category-pill">🏥 Health</div>
+      <div class="category-pill">🌱 Life Coach</div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">AI Problem Analysis</div>
+        <div class="feature-desc">Our Groq-powered AI analyzes your problem and suggests the best expert category match
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <div class="feature-title">Verified Experts</div>
+        <div class="feature-desc">All experts go through background verification and credential checks before joining
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">Pay-per-Minute Chat</div>
+        <div class="feature-desc">Only pay for the time you use. Rates start from ₹15/min with full transparency</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">100% Confidential</div>
+        <div class="feature-desc">Your conversations are private and secure. We never share your data.</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./js/firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          const role = snap.data().role;
+          if (role === 'admin') window.location.href = 'pages/admin.html';
+          else if (role === 'expert') window.location.href = 'pages/expert.html';
+          else window.location.href = 'pages/dashboard.html';
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
